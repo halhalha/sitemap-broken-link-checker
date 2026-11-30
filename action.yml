@@ -1,0 +1,53 @@
+name: Sitemap Broken Link Checker
+description: Check every URL in your sitemaps (or a list of links) for 4xx/5xx, timeouts and redirect loops, and fail the build when links break.
+author: halhalha
+branding:
+  icon: link
+  color: blue
+inputs:
+  apify-token:
+    description: Your Apify API token (store it as a secret, e.g. secrets.APIFY_TOKEN). The check runs on your Apify account.
+    required: true
+  urls:
+    description: Links to check, one per line (or comma separated).
+    required: false
+    default: ""
+  sitemap-urls:
+    description: Sitemap or sitemap index links, one per line. Every page listed in them is checked.
+    required: false
+    default: ""
+  max-urls:
+    description: Most URLs checked in one run (up to 5000).
+    required: false
+    default: "500"
+  fail-on-broken:
+    description: Fail the job when at least one link is broken (true/false).
+    required: false
+    default: "true"
+  report-path:
+    description: Where to write the full JSON report.
+    required: false
+    default: broken-link-report.json
+outputs:
+  checked:
+    description: Number of URLs checked
+    value: ${{ steps.check.outputs.checked }}
+  broken:
+    description: Number of broken URLs
+    value: ${{ steps.check.outputs.broken }}
+  report:
+    description: Path of the JSON report
+    value: ${{ steps.check.outputs.report }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        BLC_TOKEN: ${{ inputs.apify-token }}
+        BLC_URLS: ${{ inputs.urls }}
+        BLC_SITEMAPS: ${{ inputs.sitemap-urls }}
+        BLC_MAX_URLS: ${{ inputs.max-urls }}
+        BLC_FAIL: ${{ inputs.fail-on-broken }}
+        BLC_REPORT: ${{ inputs.report-path }}
+      run: python3 "${{ github.action_path }}/check.py"
