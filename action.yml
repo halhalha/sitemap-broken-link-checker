@@ -1,5 +1,5 @@
 name: Sitemap Broken Link Checker
-description: Check every URL in your sitemaps (or a list of links) for 4xx/5xx, timeouts and redirect loops, and fail the build when links break.
+description: Check every URL in your sitemap for broken links (4xx/5xx, timeouts, redirect loops) and fail the build when links break.
 author: halhalha
 branding:
   icon: link
